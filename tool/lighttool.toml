@@ -1,0 +1,9 @@
+[tool]
+id = "io.github.sevgjan.passport"
+label = "Passport"
+versionCode = 1
+versionName = "0.1.0"
+permissions = ["android.permission.ACCESS_COARSE_LOCATION", "android.permission.READ_MEDIA_IMAGES", "android.permission.RECORD_AUDIO"]
+capabilities = ["tool-manager-provider"]
+serverPackage = "com.lightos"
+orientation = "portrait"

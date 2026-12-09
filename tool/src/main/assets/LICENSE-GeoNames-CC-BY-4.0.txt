@@ -1,0 +1,6 @@
+cities.txt is derived from the GeoNames cities15000 dump (https://download.geonames.org/export/dump/),
+trimmed to latitude, longitude, country, population and name.
+
+GeoNames data is licensed under a Creative Commons Attribution 4.0 License
+(https://creativecommons.org/licenses/by/4.0/). Source: GeoNames, https://www.geonames.org.
+The data is provided "as is" without warranty or any representation of accuracy, timeliness or completeness.
