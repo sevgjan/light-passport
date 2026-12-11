@@ -114,12 +114,14 @@ class PassportViewModel(val store: VisitStore, private val loadCities: () -> Cit
         if (locating?.isActive == true) return
         message.value = "finding where you are…"
         locating = viewModelScope.launch {
-            val fix = Where.once(12_000) ?: Where.default()
+            // Only the phone's own fix stamps: fresh, or LightOS's cached one from the last hour. The
+            // dashboard's default location isn't where you are, so it never earns a stamp.
+            val fix = Where.once(20_000)?.takeIf { System.currentTimeMillis() - (it.time ?: 0L) < 3_600_000L }
             while (cities == null) delay(100)
             val c = fix?.let { cities!!.nearest(it.lat, it.lon) }
             here.value = c
             message.value = when {
-                fix == null -> "no location yet"
+                fix == null -> "can’t find you yet, try again outside"
                 c == null -> "no town nearby to stamp"
                 alreadyStamped(c) -> "stamped in ${c.name} already"
                 else -> "you’re in ${c.name}"
@@ -182,18 +184,18 @@ class PassportScreen(private val sealed: SealedLightActivity) : LightScreen<Unit
         val page by viewModel.page.collectAsState()
         val message by viewModel.message.collectAsState()
         val fresh by viewModel.fresh.collectAsState()
-        val launcher = rememberPermissionRequestLauncher(Manifest.permission.ACCESS_COARSE_LOCATION)
+        val launcher = rememberPermissionRequestLauncher(Manifest.permission.ACCESS_FINE_LOCATION)
         val land = remember { Animatable(1f) }
 
         LaunchedEffect(shown) {
-            val granted = checkPermission(Manifest.permission.ACCESS_COARSE_LOCATION).asKotlinResult
+            val granted = checkPermission(Manifest.permission.ACCESS_FINE_LOCATION).asKotlinResult
                 .map { it.permissionResult == LightServiceMethod.GetPermission.Result.Granted }.getOrDefault(false)
             if (granted) { viewModel.locate(); return@LaunchedEffect }
             launcher?.launch()
             // The prompt doesn't bring this screen back through willShow, so wait for the answer here.
             repeat(120) {
                 delay(1000)
-                val now = checkPermission(Manifest.permission.ACCESS_COARSE_LOCATION).asKotlinResult
+                val now = checkPermission(Manifest.permission.ACCESS_FINE_LOCATION).asKotlinResult
                     .map { it.permissionResult == LightServiceMethod.GetPermission.Result.Granted }.getOrDefault(false)
                 if (now) { viewModel.locate(); return@LaunchedEffect }
             }
